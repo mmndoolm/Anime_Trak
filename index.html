@@ -23,6 +23,7 @@
     <button data-tipo="anime">Anime</button>
     <button data-tipo="manga">Manga</button>
     <button data-tipo="novela">Novelas</button>
+    <button data-tipo="libro">Libros</button>
   </nav>
 </header>
 
@@ -50,8 +51,9 @@
       </div>
     </div>
     <div class="det-datos">
-      <div><small>Capítulo</small><b id="det-cap"></b></div>
-      <div><small>Temporada</small><b id="det-temp"></b></div>
+      <div><small id="det-cap-l">Capítulo</small><b id="det-cap"></b></div>
+      <div id="det-temp-box"><small>Temporada</small><b id="det-temp"></b></div>
+      <div class="ancho" id="det-autor-box"><small>Autor</small><b id="det-autor"></b></div>
       <div class="ancho" id="det-faltan-box"><small>Te falta</small><b id="det-faltan"></b></div>
       <div class="ancho" id="det-emision-box"><small>Emisión</small><b id="det-emision"></b></div>
       <div class="ancho"><small>Dónde verlo / leerlo</small><div id="det-donde" class="enlaces"></div></div>
@@ -94,15 +96,18 @@
       <select id="f-tipo">
         <option value="anime">Anime</option>
         <option value="manga">Manga</option>
-        <option value="novela">Novela</option>
+        <option value="novela">Novela ligera</option>
+        <option value="novelaweb">Novela web</option>
+        <option value="libro">Libro</option>
       </select>
     </label>
     <label>Nombre <input id="f-nombre" placeholder="Ej: Mushoku Tensei"></label>
+    <label>Autor (opcional) <input id="f-autor" placeholder="Ej: Rifujin na Magonote"></label>
     <div class="fila">
-      <label>Capítulo (vas en) <input id="f-cap" type="number" min="0" inputmode="numeric"></label>
-      <label>Total de capítulos <input id="f-totcap" type="number" min="0" inputmode="numeric"></label>
+      <label><span id="l-cap">Capítulo (vas en)</span> <input id="f-cap" type="number" min="0" inputmode="numeric"></label>
+      <label><span id="l-totcap">Total de capítulos</span> <input id="f-totcap" type="number" min="0" inputmode="numeric"></label>
     </div>
-    <div class="fila">
+    <div class="fila" id="f-fila-temp">
       <label>Temporada (vas en) <input id="f-temp" type="number" min="0" inputmode="numeric"></label>
       <label>Total de temporadas <input id="f-tottemp" type="number" min="0" inputmode="numeric"></label>
     </div>
@@ -145,7 +150,7 @@
           <li><b>Una nota:</b> ábrela en Keep, mantén presionado el texto → Seleccionar todo → Copiar, y pégalo aquí abajo.</li>
           <li><b>Todas tus notas:</b> entra a <b>takeout.google.com</b>, toca <i>Anular selección de todo</i>, marca solo <b>Keep</b>, luego <i>Siguiente paso</i> → <i>Crear exportación</i>. Google te avisa por correo (puede tardar un rato). Descarga el .zip y elígelo aquí con el botón, sin descomprimirlo.</li>
         </ol>
-        <p class="ayuda">Puedes escribir <b>cap 12</b> o <b>temporada 2</b> junto al nombre. Lo que esté debajo de un encabezado como <b>Vistos</b>, <b>Pendientes</b>, <b>Viendo</b> o <b>Abandonados</b> toma ese estado, y los elementos tachados de una lista de Keep se marcan como terminados.</p>
+        <p class="ayuda">Puedes escribir <b>cap 12</b> o <b>temporada 2</b> junto al nombre. Para el tipo, usa encabezados como <b>Mangas</b>, <b>Novelas ligeras</b>, <b>Novelas web</b> o <b>Libros</b>, o pon la palabra en el título de la nota. Lo que esté debajo de un encabezado como <b>Vistos</b>, <b>Pendientes</b>, <b>Viendo</b> o <b>Abandonados</b> toma ese estado, y los elementos tachados de una lista de Keep se marcan como terminados.</p>
       </details>
       <textarea id="imp-texto" rows="6" placeholder="Pega aquí tu nota, por ejemplo:&#10;Vistos:&#10;Naruto cap 220&#10;Berserk temporada 2&#10;Pendientes:&#10;One Piece"></textarea>
       <button id="imp-archivo-btn" class="sec">📁 Elegir archivo de Keep (.zip o .json)</button>
@@ -167,7 +172,9 @@
           <select id="imp-tipo">
             <option value="anime">Anime</option>
             <option value="manga">Manga</option>
-            <option value="novela">Novela</option>
+            <option value="novela">Novela ligera</option>
+            <option value="novelaweb">Novela web</option>
+            <option value="libro">Libro</option>
           </select>
         </label>
         <label>Estado por defecto

@@ -26,7 +26,9 @@ function guardar() {
   guardarLocal();
   if (window.alCambiar) window.alCambiar(items);   // la nube (nube.js) sincroniza
 }
-const nombreTipo = t => ({ anime: 'Anime', manga: 'Manga', novela: 'Novela' }[t] || t);
+const nombreTipo = t => ({ anime: 'Anime', manga: 'Manga', novela: 'Novela ligera', novelaweb: 'Novela web', libro: 'Libro' }[t] || t);
+const esNovela = t => t === 'novela' || t === 'novelaweb';
+const abrevCap = i => i.tipo === 'libro' ? 'Pág.' : 'Cap.';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const entero = v => parseInt(v, 10) || 0;
 
@@ -93,8 +95,9 @@ function iniciarAjustes() {
 function faltanCap(i) { const t = entero(i.totalCap); return t ? Math.max(t - entero(i.capitulo), 0) : null; }
 function faltanTemp(i) { const t = entero(i.totalTemp); return t ? Math.max(t - entero(i.temporada), 0) : null; }
 function textoFaltan(i) {
-  const c = faltanCap(i), t = faltanTemp(i), p = [];
-  if (c) p.push(c + (c === 1 ? ' capítulo' : ' capítulos'));
+  const lib = i.tipo === 'libro';
+  const c = faltanCap(i), t = lib ? null : faltanTemp(i), p = [];
+  if (c) p.push(c + (lib ? (c === 1 ? ' página' : ' páginas') : (c === 1 ? ' capítulo' : ' capítulos')));
   if (t) p.push(t + (t === 1 ? ' temporada' : ' temporadas'));
   if (p.length) return 'Faltan ' + p.join(' y ');
   if (c === 0 || t === 0) return 'Al día ✓';
@@ -132,7 +135,10 @@ function urlBuscar(i) {
     const ruta = aj.region === 'us' ? 'search' : 'buscar';
     return `https://www.justwatch.com/${aj.region}/${ruta}?q=${q}`;
   }
-  const extra = i.tipo === 'manga' ? 'leer manga oficial online' : 'leer novela ligera oficial online';
+  if (i.tipo === 'libro') return 'https://www.google.com/search?tbm=bks&q=' + q;
+  const extra = i.tipo === 'manga' ? 'leer manga oficial online'
+    : i.tipo === 'novelaweb' ? 'leer novela web online'
+    : 'leer novela ligera oficial online';
   return 'https://www.google.com/search?q=' + encodeURIComponent(i.nombre + ' ' + extra);
 }
 
@@ -144,14 +150,15 @@ const ORDENES = {
 };
 function tarjetaLista(i) {
   const m = aj.mostrar, f = textoFaltan(i);
-  const cap = m.cap ? 'Cap. ' + (i.capitulo || '—') + (i.totalCap ? ' / ' + esc(i.totalCap) : '') : '';
-  const temp = m.temp ? 'Temp. ' + (i.temporada || '—') + (i.totalTemp ? ' / ' + esc(i.totalTemp) : '') : '';
+  const cap = m.cap ? abrevCap(i) + ' ' + (i.capitulo || '—') + (i.totalCap ? ' / ' + esc(i.totalCap) : '') : '';
+  const temp = m.temp && i.tipo !== 'libro' ? 'Temp. ' + (i.temporada || '—') + (i.totalTemp ? ' / ' + esc(i.totalTemp) : '') : '';
   const linea = [esc(cap), esc(temp)].filter(Boolean).join(' · ');
   return `
     <div class="tarjeta" data-id="${i.id}">
       <img src="${esc(i.foto || SIN_FOTO)}" alt="" loading="lazy" onerror="this.src='${SIN_FOTO}'">
       <div class="info">
         <h3>${esc(i.nombre)}</h3>
+        ${i.autor ? `<p class="gen">${esc(i.autor)}</p>` : ''}
         ${linea ? `<p>${linea}</p>` : ''}
         ${m.faltan && f ? `<p class="falta">${esc(f)}</p>` : ''}
         ${m.gen && i.genero ? `<p class="gen">${esc(i.genero)}</p>` : ''}
@@ -165,7 +172,7 @@ function celdaCuadricula(i) {
     <div class="celda" data-id="${i.id}">
       <div class="portada">
         <img src="${esc(i.foto || SIN_FOTO)}" alt="" loading="lazy" onerror="this.src='${SIN_FOTO}'">
-        ${m.cap && i.capitulo ? `<span class="insignia">Cap. ${esc(i.capitulo)}</span>` : ''}
+        ${m.cap && i.capitulo ? `<span class="insignia">${abrevCap(i)} ${esc(i.capitulo)}</span>` : ''}
       </div>
       <span class="nombre">${esc(i.nombre)}</span>
       ${m.faltan && f ? `<small>${esc(f)}</small>` : ''}
@@ -174,7 +181,7 @@ function celdaCuadricula(i) {
 function pintar() {
   const q = $('buscar').value.trim().toLowerCase();
   const lista = items
-    .filter(i => filtro === 'todos' || i.tipo === filtro)
+    .filter(i => filtro === 'todos' || i.tipo === filtro || (filtro === 'novela' && i.tipo === 'novelaweb'))
     .filter(i => !q || (i.nombre + ' ' + (i.genero || '')).toLowerCase().includes(q))
     .sort(ORDENES[aj.orden] || ORDENES.nombre);
   $('lista').innerHTML = lista.map(aj.vista === 'cuadricula' ? celdaCuadricula : tarjetaLista).join('');
@@ -201,8 +208,16 @@ function abrirDetalle(id, sinPush) {
   $('det-nombre').textContent = i.nombre;
   $('det-tipo').textContent = nombreTipo(i.tipo);
   $('det-estado').textContent = i.estado;
+  const lib = i.tipo === 'libro';
+  $('det-cap-l').textContent = lib ? 'Página' : 'Capítulo';
   $('det-cap').textContent = (i.capitulo || '—') + (i.totalCap ? ' de ' + i.totalCap : '');
   $('det-temp').textContent = (i.temporada || '—') + (i.totalTemp ? ' de ' + i.totalTemp : '');
+  $('det-temp-box').hidden = lib;
+  $('det-autor').textContent = i.autor || '';
+  $('det-autor-box').hidden = !i.autor;
+  $('det-mas').textContent = lib ? '📖 Cambiar página' : '+1 capítulo';
+  $('det-sig').hidden = lib;
+  $('det-act').hidden = lib;
   const f = textoFaltan(i);
   $('det-faltan').textContent = f.replace(/^Faltan /, '');
   $('det-faltan-box').hidden = !f;
@@ -222,7 +237,11 @@ function cerrarDetalle() { $('detalle').hidden = true; abiertoId = null; pintar(
 $('det-cerrar').onclick = () => history.back();
 $('det-mas').onclick = () => {
   const i = items.find(x => x.id === abiertoId); if (!i) return;
-  i.capitulo = entero(i.capitulo) + 1;
+  if (i.tipo === 'libro') {
+    const v = prompt('¿En qué página vas?', i.capitulo || '');
+    if (v === null) return;
+    i.capitulo = entero(v);
+  } else i.capitulo = entero(i.capitulo) + 1;
   i.mod = Date.now();
   guardar(); abrirDetalle(i.id, true);
 };
@@ -269,6 +288,8 @@ function abrirForm(id) {
   $('f-gen').value = i ? i.genero : '';
   $('f-estado').value = i ? i.estado : 'Viendo / leyendo';
   $('f-nota').value = i ? i.nota : '';
+  $('f-autor').value = i ? (i.autor || '') : '';
+  ajustarCamposTipo();
   fAid = i ? (i.aid || null) : null;
   fEmision = i ? (i.emision || '') : '';
   fProximo = i ? (i.proximo || null) : null;
@@ -280,6 +301,13 @@ function abrirForm(id) {
   history.pushState({ v: 'form' }, '');
 }
 function cerrarForm() { $('form').hidden = true; $('resultados').hidden = true; }
+function ajustarCamposTipo() {      // los libros se miden en páginas y no tienen temporadas
+  const lib = $('f-tipo').value === 'libro';
+  $('l-cap').textContent = lib ? 'Página (vas en)' : 'Capítulo (vas en)';
+  $('l-totcap').textContent = lib ? 'Total de páginas' : 'Total de capítulos';
+  $('f-fila-temp').style.display = lib ? 'none' : '';
+}
+$('f-tipo').onchange = ajustarCamposTipo;
 function ponerFoto(url) { fotoActual = url || ''; $('f-img').src = fotoActual || SIN_FOTO; }
 $('fab').onclick = () => abrirForm(null);
 $('f-cerrar').onclick = () => history.back();
@@ -304,6 +332,7 @@ function aplicarResultado(x) {
   ponerFoto(x.foto);
   if (!$('f-gen').value.trim() && x.generos) $('f-gen').value = x.generos;
   if (x.total) $('f-totcap').value = x.total;
+  if (x.autor && !$('f-autor').value.trim()) $('f-autor').value = x.autor;
   fAid = x.aid; fEmision = x.emision; fProximo = x.proximo;
   fDonde = mezclarEnlaces(fDonde, x.donde);
   pintarEnlaces($('f-donde'), fDonde, true);
@@ -316,7 +345,7 @@ $('f-guardar').onclick = async () => {
   if (!fotoActual) {
     $('f-guardar').disabled = true;
     try {
-      const r = await buscarAniList(nombre, $('f-tipo').value);
+      const r = await buscarTitulos(nombre, $('f-tipo').value);
       if (r.length) aplicarResultado(r[0]);
     } catch (e) { /* sin internet: se guarda sin foto */ }
     $('f-guardar').disabled = false;
@@ -326,7 +355,7 @@ $('f-guardar').onclick = async () => {
     capitulo: $('f-cap').value, totalCap: $('f-totcap').value,
     temporada: $('f-temp').value, totalTemp: $('f-tottemp').value,
     genero: $('f-gen').value.trim(), estado: $('f-estado').value,
-    nota: $('f-nota').value.trim(), foto: fotoActual,
+    nota: $('f-nota').value.trim(), foto: fotoActual, autor: $('f-autor').value.trim(),
     aid: fAid, emision: fEmision, proximo: fProximo, donde: enlacesValidos(fDonde),
     mod: Date.now()
   };
@@ -395,11 +424,34 @@ async function consultar(query, variables) {
 }
 async function buscarAniList(texto, tipo) {
   const media = tipo === 'anime' ? 'ANIME' : 'MANGA';
-  const filtroFormato = tipo === 'anime' ? '' : tipo === 'novela' ? ', format_in:[NOVEL]' : ', format_not_in:[NOVEL]';
+  const filtroFormato = tipo === 'anime' ? '' : esNovela(tipo) ? ', format_in:[NOVEL]' : ', format_not_in:[NOVEL]';
   const j = await consultar(
     `query($s:String){Page(perPage:9){media(search:$s,type:${media}${filtroFormato},sort:SEARCH_MATCH){${CAMPOS}}}}`,
     { s: texto });
   return (j.data?.Page?.media || []).map(mapMedia);
+}
+// ---------- Libros (Open Library, gratis): portada, autor, páginas ----------
+function mapLibro(d) {
+  return {
+    aid: null, olid: d.key, _libro: true,
+    titulo: d.title || '',
+    foto: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '',
+    generos: (d.subject || []).slice(0, 4).join(', '),
+    total: d.number_of_pages_median || '',
+    emision: '', proximo: null,
+    donde: d.key ? [{ s: 'Open Library', u: 'https://openlibrary.org' + d.key }] : [],
+    autor: (d.author_name || []).slice(0, 2).join(', ')
+  };
+}
+async function buscarLibros(texto) {
+  const campos = 'key,title,author_name,cover_i,number_of_pages_median,subject';
+  const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(texto)}&limit=9&fields=${campos}`);
+  if (!res.ok) { const err = new Error('OpenLibrary ' + res.status); err.status = res.status; throw err; }
+  const j = await res.json();
+  return (j.docs || []).map(mapLibro);
+}
+async function buscarTitulos(texto, tipo) {
+  return tipo === 'libro' ? buscarLibros(texto) : buscarAniList(texto, tipo);
 }
 async function traerPorId(id) {
   const j = await consultar(`query($id:Int){Media(id:$id){${CAMPOS}}}`, { id });
@@ -413,7 +465,7 @@ $('f-auto').onclick = async () => {
   grid.innerHTML = '<div class="msg">Buscando…</div>';
   $('resultados').hidden = false;
   try {
-    const r = await buscarAniList(n, $('f-tipo').value);
+    const r = await buscarTitulos(n, $('f-tipo').value);
     if (!r.length) { grid.innerHTML = '<div class="msg">Sin resultados. Prueba con otro nombre o sube tu propia foto.</div>'; return; }
     grid.innerHTML = r.map((x, k) => `<div data-k="${k}"><img src="${esc(x.foto)}" alt=""><span>${esc(x.titulo)}</span></div>`).join('');
     grid.onclick = e => {
@@ -441,7 +493,9 @@ function estadoDeSeccion(t) { const n = norm(t); for (const [re, e] of SEC_ESTAD
 function tipoDeSeccion(t) {
   const n = norm(t);
   if (/^(?:los |las |mis )?(?:mangas?)$/.test(n)) return 'manga';
-  if (/^(?:los |las |mis )?(?:novelas?(?: ligeras?)?|light novels?)$/.test(n)) return 'novela';
+  if (/^(?:los |las |mis )?(?:novelas? web|web ?novels?|novelas? en linea)$/.test(n)) return 'novelaweb';
+  if (/^(?:los |las |mis )?(?:novelas?(?: ligeras?)?|light novels?|ln)$/.test(n)) return 'novela';
+  if (/^(?:los |las |mis )?(?:libros?|books?)$/.test(n)) return 'libro';
   if (/^(?:los |las |mis )?(?:animes?|series?)$/.test(n)) return 'anime';
   return null;
 }
@@ -455,8 +509,13 @@ function estadoEnParentesis(t) {
 }
 function tipoDeTexto(t) {   // para títulos y etiquetas de las notas
   const n = norm(t);
-  const m = /\bmangas?\b/.test(n), l = /\bnovelas?\b|\blight novels?\b|\bln\b/.test(n), a = /\banimes?\b|\bseries?\b|\bpeliculas?\b/.test(n);
-  return (m + l + a === 1) ? (m ? 'manga' : l ? 'novela' : 'anime') : null;
+  const tipos = [];
+  if (/\bnovelas? web\b|\bweb ?novels?\b/.test(n)) tipos.push('novelaweb');
+  else if (/\bnovelas?\b|\blight novels?\b|\bln\b/.test(n)) tipos.push('novela');
+  if (/\blibros?\b|\bbooks?\b/.test(n)) tipos.push('libro');
+  if (/\bmangas?\b/.test(n)) tipos.push('manga');
+  if (/\banimes?\b|\bseries?\b|\bpeliculas?\b/.test(n)) tipos.push('anime');
+  return tipos.length === 1 ? tipos[0] : null;
 }
 function enlaceDeUrl(u) {
   let s = u; try { s = new URL(u).hostname.replace(/^www\./, ''); } catch (e) {}
@@ -474,7 +533,7 @@ function parsearLinea(raw) {
   let cap = '', temp = '', m;
   if ((m = t.match(/\b(\d{1,2})\s*(?:da|ra|ta|nd|rd|th|st|°|º|a)?\s*(?:temporada|season)\b/i))) { temp = m[1]; t = t.replace(m[0], ' '); }
   else if ((m = t.match(/\b(?:temporada|temp|season)s?\.?\s*[:#]?\s*(\d{1,2})\b/i)) || (m = t.match(/\b[st](\d{1,2})\b/i))) { temp = m[1]; t = t.replace(m[0], ' '); }
-  if ((m = t.match(/\b(?:cap[ií]tulos?|caps?|episodios?|eps?|chapter|ch)\b\.?\s*[:#]?\s*(\d{1,4})\b/i)) || (m = t.match(/\b(\d{1,4})\s*(?:cap[ií]tulos?|caps?|episodios?|eps?)\b/i))) { cap = m[1]; t = t.replace(m[0], ' '); }
+  if ((m = t.match(/\b(?:cap[ií]tulos?|caps?|episodios?|eps?|chapter|ch|p[aá]g(?:ina)?s?|pp?)\b\.?\s*[:#]?\s*(\d{1,4})\b/i)) || (m = t.match(/\b(\d{1,4})\s*(?:cap[ií]tulos?|caps?|episodios?|eps?)\b/i))) { cap = m[1]; t = t.replace(m[0], ' '); }
   else if ((m = t.match(/\s[-–—]\s*(\d{1,4})\s*$/))) { cap = m[1]; t = t.replace(m[0], ' '); }
   t = t.replace(/\s+/g, ' ').replace(/^[\s\-–—:,;|\/.]+|[\s\-–—:,;|\/.]+$/g, '').trim();
   return { nombre: t.length >= 2 ? t : '', cap, temp, estado, notas, urls };
@@ -598,11 +657,11 @@ function mejorCoincidencia(nombre, medias) {
   return punt >= 0.5 ? mejor : null;
 }
 const LOTE = 5;
-async function buscarLote(lote) {
+async function buscarAniListLote(lote) {
   const vars = [], partes = [], valores = {};
   lote.forEach((e, k) => {
     const media = e.tipo === 'anime' ? 'ANIME' : 'MANGA';
-    const fmt = e.tipo === 'anime' ? '' : e.tipo === 'novela' ? ', format_in:[NOVEL]' : ', format_not_in:[NOVEL]';
+    const fmt = e.tipo === 'anime' ? '' : esNovela(e.tipo) ? ', format_in:[NOVEL]' : ', format_not_in:[NOVEL]';
     vars.push('$s' + k + ':String');
     partes.push(`a${k}:Page(perPage:3){media(search:$s${k},type:${media}${fmt},sort:SEARCH_MATCH){${CAMPOS} synonyms}}`);
     valores['s' + k] = e.nombre;
@@ -624,13 +683,42 @@ async function buscarLote(lote) {
       if (intento === 0) { await esperar(1500); continue; }
       if (lote.length > 1) {          // por si rechaza el lote: uno por uno
         const res = [];
-        for (const e of lote) res.push((await buscarLote([e]))[0]);
+        for (const e of lote) res.push((await buscarAniListLote([e]))[0]);
         return res;
       }
       throw err;
     }
   }
   throw new Error('limite');
+}
+
+async function buscarLibroMejor(nombre) {
+  const r = await buscarLibros(nombre);
+  let mejor = null, punt = 0;
+  for (const x of r) {
+    const s = similitud(nombre, x.titulo) + (x.foto ? 0.05 : 0);
+    if (s > punt) { punt = s; mejor = x; }
+  }
+  return punt >= 0.5 ? mejor : null;
+}
+// Un lote puede mezclar tipos: anime/manga/novelas van a AniList (juntos) y los libros a Open Library
+async function buscarLote(lote) {
+  const ani = [], lib = [];
+  lote.forEach((e, k) => (e.tipo === 'libro' ? lib : ani).push({ e, k }));
+  const res = new Array(lote.length).fill(null);
+  if (ani.length) {
+    const r = await buscarAniListLote(ani.map(x => x.e));
+    r.forEach((m, n) => { res[ani[n].k] = m; });
+  }
+  for (const { e, k } of lib) {
+    if (impCancelar) break;
+    for (let n = 0; n < 2; n++) {
+      try { res[k] = await buscarLibroMejor(e.nombre); break; }
+      catch (err) { if (impCancelar) break; if (n === 0) { await esperar(1500); continue; } throw err; }
+    }
+    await esperar(300);
+  }
+  return res;
 }
 
 // --- Pantalla ---
@@ -696,7 +784,7 @@ function pintarVista() {
   const existentes = new Set(items.map(i => i.tipo + '|' + norm(i.nombre)));
   const ya = impEntradas.filter(e => existentes.has(e.tipo + '|' + norm(e.nombre))).length;
   const c = t => impEntradas.filter(e => e.tipo === t).length;
-  $('imp-resumen').innerHTML = `Encontré <b>${impEntradas.length}</b> títulos (${c('anime')} anime, ${c('manga')} manga, ${c('novela')} novelas).`
+  $('imp-resumen').innerHTML = `Encontré <b>${impEntradas.length}</b> títulos (${c('anime')} anime, ${c('manga')} manga, ${c('novela') + c('novelaweb')} novelas, ${c('libro')} libros).`
     + (ya ? ` <b>${ya}</b> ya están en tu lista y se omiten.` : '')
     + (impRepetidos ? ` ${impRepetidos} repetidos dentro de las notas.` : '')
     + ' Quita con ✕ lo que no sea un título.';
@@ -756,12 +844,12 @@ $('imp-importar').onclick = async () => {
   const ahora = Date.now();
   let conDatos = 0; const sin = [];
   nuevas.forEach((e, k) => {
-    const x = e.m ? mapMedia(e.m) : null;
+    const x = e.m ? (e.m._libro ? e.m : mapMedia(e.m)) : null;
     items.push({
       id: (ahora + k).toString(36) + Math.random().toString(36).slice(2, 6),
       tipo: e.tipo, nombre: e.nombre, capitulo: e.cap, totalCap: x ? x.total : '',
       temporada: e.temp, totalTemp: '', genero: x ? x.generos : '', estado: e.estado,
-      nota: e.nota, foto: x ? x.foto : '', aid: x ? x.aid : null,
+      nota: e.nota, foto: x ? x.foto : '', aid: x ? x.aid : null, autor: x && x.autor ? x.autor : '',
       emision: x ? x.emision : '', proximo: x ? x.proximo : null,
       donde: mezclarEnlaces(e.donde, x ? x.donde : []), mod: ahora + k
     });
