@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1214">
+<title>Mi Lista</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="titulo">
+    <h1>Mi Lista</h1>
+    <button id="nube-btn" aria-label="Nube y respaldo">☁</button>
+  </div>
+  <input id="buscar" type="search" placeholder="Buscar en mi lista…">
+  <nav id="tabs">
+    <button data-tipo="todos" class="activo">Todos</button>
+    <button data-tipo="anime">Anime</button>
+    <button data-tipo="manga">Manga</button>
+    <button data-tipo="novela">Novelas</button>
+  </nav>
+</header>
+
+<main id="lista"></main>
+<p id="vacio" hidden>Aún no tienes nada aquí.<br>Toca <b>+</b> para agregar.</p>
+
+<button id="fab" aria-label="Agregar">+</button>
+
+<!-- Ventana de detalle -->
+<section id="detalle" class="ventana" hidden>
+  <div class="ventana-barra">
+    <button id="det-cerrar" class="icono">←</button>
+    <button id="det-editar" class="icono">✎</button>
+  </div>
+  <div class="det-cuerpo">
+    <div class="det-top">
+      <img id="det-foto" alt="">
+      <div>
+        <h2 id="det-nombre"></h2>
+        <span id="det-tipo" class="chip"></span>
+        <span id="det-estado" class="chip"></span>
+      </div>
+    </div>
+    <div class="det-datos">
+      <div><small>Capítulo</small><b id="det-cap"></b></div>
+      <div><small>Temporada</small><b id="det-temp"></b></div>
+      <div class="ancho"><small>Género</small><b id="det-gen"></b></div>
+      <div class="ancho" id="det-nota-box"><small>Notas</small><b id="det-nota"></b></div>
+    </div>
+    <div class="det-acciones">
+      <button id="det-mas" class="primario">+1 capítulo</button>
+      <button id="det-borrar" class="peligro">Eliminar</button>
+    </div>
+  </div>
+</section>
+
+<!-- Formulario agregar / editar -->
+<section id="form" class="ventana" hidden>
+  <div class="ventana-barra">
+    <button id="f-cerrar" class="icono">←</button>
+    <span id="f-titulo">Agregar</span>
+    <button id="f-guardar" class="icono">✔</button>
+  </div>
+  <div class="form-cuerpo">
+    <div class="f-foto">
+      <img id="f-img" alt="Foto">
+      <div class="f-foto-btns">
+        <button id="f-auto">Buscar portada</button>
+        <button id="f-galeria">Mi galería</button>
+        <button id="f-url">Pegar enlace</button>
+      </div>
+      <input id="f-archivo" type="file" accept="image/*" hidden>
+    </div>
+
+    <label>Tipo
+      <select id="f-tipo">
+        <option value="anime">Anime</option>
+        <option value="manga">Manga</option>
+        <option value="novela">Novela</option>
+      </select>
+    </label>
+    <label>Nombre <input id="f-nombre" placeholder="Ej: Mushoku Tensei"></label>
+    <div class="fila">
+      <label>Capítulo <input id="f-cap" type="number" min="0" inputmode="numeric"></label>
+      <label>Temporada <input id="f-temp" type="number" min="0" inputmode="numeric"></label>
+    </div>
+    <label>Género <input id="f-gen" placeholder="Ej: Fantasía, Aventura"></label>
+    <label>Estado
+      <select id="f-estado">
+        <option>Viendo / leyendo</option>
+        <option>Terminado</option>
+        <option>Pendiente</option>
+        <option>Abandonado</option>
+      </select>
+    </label>
+    <label>Notas <textarea id="f-nota" rows="3"></textarea></label>
+  </div>
+
+  <div id="resultados" class="hoja" hidden>
+    <div class="hoja-top"><b>Elige una portada</b><button id="res-cerrar" class="icono">✕</button></div>
+    <div id="res-grid"></div>
+  </div>
+</section>
+
+<!-- Nube y respaldo -->
+<section id="cuenta" class="hoja corta" hidden>
+  <div class="hoja-top"><b>Nube y respaldo</b><button id="cu-cerrar" class="icono">✕</button></div>
+  <div class="cuenta-cuerpo">
+    <p id="cu-estado">Cargando…</p>
+    <button id="cu-entrar" class="primario">Entrar con Google</button>
+    <button id="cu-salir" class="peligro" hidden>Cerrar sesión</button>
+    <h4>Respaldo manual</h4>
+    <button id="cu-copiar" class="sec">Copiar respaldo</button>
+    <button id="cu-pegar" class="sec">Restaurar desde respaldo</button>
+  </div>
+</section>
+
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+<script type="module" src="nube.js"></script>
+</body>
+</html>
