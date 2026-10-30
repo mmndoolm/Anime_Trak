@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "473332001081",
+    "project_id": "mi-lista-df94a",
+    "storage_bucket": "mi-lista-df94a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:473332001081:android:338ca4295d046692bae0e8",
+        "android_client_info": {
+          "package_name": "com.milista.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "473332001081-2mijkhre4290hdhqnhv0dfkm27iu07rb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.milista.app",
+            "certificate_hash": "465315fbe5b2ad178564a5c8122e8043f72f7830"
+          }
+        },
+        {
+          "client_id": "473332001081-3kicoepq674q4vcu52dvsl70gl8qthov.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPV530Z62P4R1kvPAwNkw5bbs5UdXVoPc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "473332001081-3kicoepq674q4vcu52dvsl70gl8qthov.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
