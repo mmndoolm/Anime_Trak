@@ -2,6 +2,15 @@ name: Generar APK
 
 on:
   workflow_dispatch:
+    inputs:
+      nube:
+        description: 'Incluir la nube (Google y Firebase). Desmárcalo para una versión sin nube'
+        type: boolean
+        default: true
+      diagnostico:
+        description: 'Probar la app en un emulador y mostrar por qué falla (tarda unos 10 min más)'
+        type: boolean
+        default: false
 
 jobs:
   apk:
@@ -19,8 +28,14 @@ jobs:
           java-version: 17
 
       - name: Revisar archivos de Firebase y firma
+        if: ${{ inputs.nube }}
         run: |
           test -f google-services.json || { echo "::error::Falta google-services.json en la raíz del repositorio"; exit 1; }
+          test -f debug.keystore || { echo "::error::Falta debug.keystore en la raíz del repositorio"; exit 1; }
+
+      - name: Revisar firma
+        if: ${{ !inputs.nube }}
+        run: |
           test -f debug.keystore || { echo "::error::Falta debug.keystore en la raíz del repositorio"; exit 1; }
 
       - name: Preparar archivos web
@@ -37,14 +52,22 @@ jobs:
           cp debug.keystore ~/.android/debug.keystore
           keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep SHA1
 
+      - name: Quitar la nube (versión sin nube)
+        if: ${{ !inputs.nube }}
+        run: |
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));delete p.dependencies['@capacitor-firebase/authentication'];delete p.dependencies.firebase;fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
+          cat package.json
+
       - name: Instalar dependencias
         run: npm install
 
       - name: Crear proyecto Android
         run: |
           npx cap add android
-          cp google-services.json android/app/google-services.json
-          sed -i 's/minSdkVersion = 22/minSdkVersion = 23/' android/variables.gradle
+          if [ "${{ inputs.nube }}" = "true" ]; then
+            cp google-services.json android/app/google-services.json
+            sed -i 's/minSdkVersion = 22/minSdkVersion = 23/' android/variables.gradle
+          fi
           npx cap sync android
 
       - name: Compilar APK
@@ -58,3 +81,62 @@ jobs:
         with:
           name: mi-lista-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  probar:
+    needs: apk
+    if: ${{ inputs.diagnostico }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mi-lista-apk
+
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Abrir la app en un emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          script: |
+            adb install -r app-debug.apk
+            adb logcat -c
+            adb shell monkey -p com.milista.app -c android.intent.category.LAUNCHER 1
+            sleep 25
+            adb logcat -d -v time > logcat.txt
+
+      - name: Mostrar el resultado
+        if: always()
+        run: |
+          {
+            echo "## Resultado de la prueba en emulador"
+            if [ ! -f logcat.txt ]; then
+              echo "No se pudo ejecutar la prueba (revisa el paso del emulador)."
+            elif grep -qE "FATAL EXCEPTION|Fatal signal" logcat.txt; then
+              echo "La app SE CERRÓ al abrir. Este es el error:"
+              echo '```'
+              grep -E -A 30 "FATAL EXCEPTION|Fatal signal" logcat.txt | head -n 70
+              echo '```'
+            else
+              echo "La app abrió y se mantuvo abierta 25 segundos."
+            fi
+            if [ -f logcat.txt ]; then
+              echo "### Mensajes de la app (errores de JavaScript)"
+              echo '```'
+              grep -E "Capacitor|chromium.*(Uncaught|ERROR)|Console" logcat.txt | head -n 25
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar el registro completo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logcat
+          path: logcat.txt
+          if-no-files-found: ignore
