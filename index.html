@@ -11,7 +11,10 @@
 <header>
   <div class="titulo">
     <h1>Mi Lista</h1>
-    <button id="nube-btn" aria-label="Nube y respaldo">☁</button>
+    <div class="botones-top">
+      <button id="aj-btn" aria-label="Ajustes">⚙</button>
+      <button id="nube-btn" aria-label="Nube y respaldo">☁</button>
+    </div>
   </div>
   <input id="buscar" type="search" placeholder="Buscar en mi lista…">
   <nav id="tabs">
@@ -45,11 +48,21 @@
     <div class="det-datos">
       <div><small>Capítulo</small><b id="det-cap"></b></div>
       <div><small>Temporada</small><b id="det-temp"></b></div>
+      <div class="ancho" id="det-faltan-box"><small>Te falta</small><b id="det-faltan"></b></div>
+      <div class="ancho" id="det-emision-box"><small>Emisión</small><b id="det-emision"></b></div>
+      <div class="ancho"><small>Dónde verlo / leerlo</small><div id="det-donde" class="enlaces"></div></div>
       <div class="ancho"><small>Género</small><b id="det-gen"></b></div>
       <div class="ancho" id="det-nota-box"><small>Notas</small><b id="det-nota"></b></div>
     </div>
     <div class="det-acciones">
       <button id="det-mas" class="primario">+1 capítulo</button>
+      <button id="det-sig" class="sec">Siguiente temporada</button>
+    </div>
+    <div class="det-acciones">
+      <a id="det-buscar" class="btn-link" target="_blank" rel="noopener">🔍 Buscar dónde verlo</a>
+      <button id="det-act" class="sec">↻ Actualizar datos</button>
+    </div>
+    <div class="det-acciones">
       <button id="det-borrar" class="peligro">Eliminar</button>
     </div>
   </div>
@@ -66,7 +79,7 @@
     <div class="f-foto">
       <img id="f-img" alt="Foto">
       <div class="f-foto-btns">
-        <button id="f-auto">Buscar portada</button>
+        <button id="f-auto">Buscar portada y datos</button>
         <button id="f-galeria">Mi galería</button>
         <button id="f-url">Pegar enlace</button>
       </div>
@@ -82,8 +95,12 @@
     </label>
     <label>Nombre <input id="f-nombre" placeholder="Ej: Mushoku Tensei"></label>
     <div class="fila">
-      <label>Capítulo <input id="f-cap" type="number" min="0" inputmode="numeric"></label>
-      <label>Temporada <input id="f-temp" type="number" min="0" inputmode="numeric"></label>
+      <label>Capítulo (vas en) <input id="f-cap" type="number" min="0" inputmode="numeric"></label>
+      <label>Total de capítulos <input id="f-totcap" type="number" min="0" inputmode="numeric"></label>
+    </div>
+    <div class="fila">
+      <label>Temporada (vas en) <input id="f-temp" type="number" min="0" inputmode="numeric"></label>
+      <label>Total de temporadas <input id="f-tottemp" type="number" min="0" inputmode="numeric"></label>
     </div>
     <label>Género <input id="f-gen" placeholder="Ej: Fantasía, Aventura"></label>
     <label>Estado
@@ -94,12 +111,75 @@
         <option>Abandonado</option>
       </select>
     </label>
+    <div class="f-bloque">
+      <span class="f-etiqueta">Dónde verlo / leerlo</span>
+      <div id="f-donde" class="enlaces"></div>
+      <button id="f-donde-add" class="sec">+ Agregar sitio</button>
+    </div>
     <label>Notas <textarea id="f-nota" rows="3"></textarea></label>
   </div>
 
   <div id="resultados" class="hoja" hidden>
-    <div class="hoja-top"><b>Elige una portada</b><button id="res-cerrar" class="icono">✕</button></div>
+    <div class="hoja-top"><b>Elige el título correcto</b><button id="res-cerrar" class="icono">✕</button></div>
     <div id="res-grid"></div>
+  </div>
+</section>
+
+<!-- Ajustes de interfaz -->
+<section id="ajustes" class="hoja corta" hidden>
+  <div class="hoja-top"><b>Personalizar</b><button id="aj-cerrar" class="icono">✕</button></div>
+  <div class="cuenta-cuerpo">
+    <h4>Tema</h4>
+    <div class="seg">
+      <button data-aj="tema" data-v="oscuro">Oscuro</button>
+      <button data-aj="tema" data-v="amoled">Negro</button>
+      <button data-aj="tema" data-v="claro">Claro</button>
+    </div>
+
+    <h4>Color principal</h4>
+    <div id="aj-muestras" class="muestras"></div>
+    <label class="chk">Otro color <input id="aj-color" type="color"></label>
+
+    <h4>Vista</h4>
+    <div class="seg">
+      <button data-aj="vista" data-v="lista">Lista</button>
+      <button data-aj="vista" data-v="cuadricula">Cuadrícula</button>
+    </div>
+
+    <h4>Tamaño de las tarjetas</h4>
+    <div class="seg">
+      <button data-aj="tam" data-v="compacta">Pequeño</button>
+      <button data-aj="tam" data-v="normal">Normal</button>
+      <button data-aj="tam" data-v="grande">Grande</button>
+    </div>
+
+    <h4>Tamaño del texto: <span id="aj-escala-v">100%</span></h4>
+    <input id="aj-escala" type="range" min="80" max="125" step="5">
+
+    <h4>Ordenar por</h4>
+    <select id="aj-orden">
+      <option value="nombre">Nombre</option>
+      <option value="recientes">Recientes</option>
+      <option value="estado">Estado</option>
+    </select>
+
+    <h4>Mostrar en cada tarjeta</h4>
+    <label class="chk"><input type="checkbox" data-mostrar="cap"> Capítulo</label>
+    <label class="chk"><input type="checkbox" data-mostrar="temp"> Temporada</label>
+    <label class="chk"><input type="checkbox" data-mostrar="faltan"> Cuánto falta</label>
+    <label class="chk"><input type="checkbox" data-mostrar="gen"> Género</label>
+    <label class="chk"><input type="checkbox" data-mostrar="tipo"> Tipo y estado</label>
+
+    <h4>País para buscar dónde verlo</h4>
+    <select id="aj-region">
+      <option value="mx">México</option>
+      <option value="es">España</option>
+      <option value="ar">Argentina</option>
+      <option value="co">Colombia</option>
+      <option value="cl">Chile</option>
+      <option value="pe">Perú</option>
+      <option value="us">Estados Unidos</option>
+    </select>
   </div>
 </section>
 
