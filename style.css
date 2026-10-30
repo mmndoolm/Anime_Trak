@@ -126,3 +126,33 @@ a.enlace{color:var(--acc);border-color:var(--acc)}
 .chk input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
 .chk input[type=color]{width:56px;height:36px;padding:2px}
 input[type=range]{padding:0;accent-color:var(--acc);border:0;background:transparent}
+
+/* ---- Importar desde notas ---- */
+.relleno{width:56px}
+#vacio .sec{margin-top:14px;padding:12px 18px;flex:none}
+.ayuda{color:var(--sub);font-size:.9rem;line-height:1.45;margin:0 0 12px}
+.imp-caja{background:var(--card);border:1px solid var(--lin);border-radius:14px;padding:12px;margin:12px 0}
+.imp-caja summary{cursor:pointer;font-weight:600}
+.imp-caja ol{padding-left:20px;line-height:1.5;color:var(--txt);font-size:.92rem}
+.imp #imp-texto{min-height:130px;margin-bottom:10px}
+.imp .sec{width:100%;margin-bottom:10px;padding:13px}
+.imp .primario,.imp .peligro{width:100%}
+#imp-prog .peligro{margin-top:16px}
+.imp #imp-filtro{margin:6px 0 10px}
+.imp .seg{margin-bottom:6px}
+#imp-notas-lista{max-height:42vh;overflow-y:auto;margin-top:6px}
+.imp .nota-fila{display:flex;align-items:flex-start;gap:10px;padding:9px 2px;border-bottom:1px solid var(--lin);margin:0;color:var(--txt);font-size:1rem}
+.imp .nota-fila input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;padding:0;accent-color:var(--acc);flex:none}
+.nota-fila span{display:flex;flex-direction:column;min-width:0}
+.nota-fila b{font-weight:600;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nota-fila small{color:var(--sub)}
+#imp-filas{padding:4px 10px;max-height:46vh;overflow-y:auto}
+.imp-fila{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--lin)}
+.imp-fila span{flex:1;min-width:0;font-size:.95rem}
+.imp-fila small{display:block;color:var(--sub);font-size:.78rem}
+.imp-fila button{background:transparent;border:0;color:var(--bad);font-size:1.1rem;padding:6px 10px}
+.imp .chk{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--txt);font-size:1rem;margin:12px 0}
+progress{width:100%;height:12px;accent-color:var(--acc)}
+#imp-fin h3{margin:6px 0 10px}
+#imp-fin p{margin:0 0 10px;line-height:1.45}
+#imp-fin details{background:var(--card);border:1px solid var(--lin);border-radius:12px;padding:10px;margin-bottom:12px;color:var(--sub);font-size:.9rem}

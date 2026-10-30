@@ -12,6 +12,7 @@
   <div class="titulo">
     <h1>Mi Lista</h1>
     <div class="botones-top">
+      <button id="imp-btn" aria-label="Importar desde notas">📥</button>
       <button id="aj-btn" aria-label="Ajustes">⚙</button>
       <button id="nube-btn" aria-label="Nube y respaldo">☁</button>
     </div>
@@ -26,7 +27,10 @@
 </header>
 
 <main id="lista"></main>
-<p id="vacio" hidden>Aún no tienes nada aquí.<br>Toca <b>+</b> para agregar.</p>
+<div id="vacio" hidden>
+  <p>Aún no tienes nada aquí.<br>Toca <b>+</b> para agregar.</p>
+  <button id="vacio-imp" class="sec">📥 Importar desde Google Keep</button>
+</div>
 
 <button id="fab" aria-label="Agregar">+</button>
 
@@ -122,6 +126,79 @@
   <div id="resultados" class="hoja" hidden>
     <div class="hoja-top"><b>Elige el título correcto</b><button id="res-cerrar" class="icono">✕</button></div>
     <div id="res-grid"></div>
+  </div>
+</section>
+
+<!-- Importar desde notas (Google Keep) -->
+<section id="importar" class="ventana" hidden>
+  <div class="ventana-barra">
+    <button id="imp-cerrar" class="icono">←</button>
+    <span>Importar desde notas</span>
+    <span class="relleno"></span>
+  </div>
+  <div class="form-cuerpo imp">
+    <div id="imp-paso1">
+      <p class="ayuda">Pasa tus títulos de Google Keep a la app sin escribirlos uno por uno. Pega el texto de tu nota (un título por línea) o elige el archivo que exporta Google con todas tus notas.</p>
+      <details class="imp-caja">
+        <summary>¿Cómo saco mis notas de Keep?</summary>
+        <ol>
+          <li><b>Una nota:</b> ábrela en Keep, mantén presionado el texto → Seleccionar todo → Copiar, y pégalo aquí abajo.</li>
+          <li><b>Todas tus notas:</b> entra a <b>takeout.google.com</b>, toca <i>Anular selección de todo</i>, marca solo <b>Keep</b>, luego <i>Siguiente paso</i> → <i>Crear exportación</i>. Google te avisa por correo (puede tardar un rato). Descarga el .zip y elígelo aquí con el botón, sin descomprimirlo.</li>
+        </ol>
+        <p class="ayuda">Puedes escribir <b>cap 12</b> o <b>temporada 2</b> junto al nombre. Lo que esté debajo de un encabezado como <b>Vistos</b>, <b>Pendientes</b>, <b>Viendo</b> o <b>Abandonados</b> toma ese estado, y los elementos tachados de una lista de Keep se marcan como terminados.</p>
+      </details>
+      <textarea id="imp-texto" rows="6" placeholder="Pega aquí tu nota, por ejemplo:&#10;Vistos:&#10;Naruto cap 220&#10;Berserk temporada 2&#10;Pendientes:&#10;One Piece"></textarea>
+      <button id="imp-archivo-btn" class="sec">📁 Elegir archivo de Keep (.zip o .json)</button>
+      <input id="imp-archivo" type="file" accept=".zip,.json,.txt,.html,.htm" multiple hidden>
+
+      <div id="imp-notas" class="imp-caja" hidden>
+        <b id="imp-notas-info"></b>
+        <p class="ayuda">Marca solo las notas que tengan tus animes, mangas o novelas. Escribe un título que recuerdes para encontrarlas.</p>
+        <input id="imp-filtro" type="search" placeholder="Filtrar notas (ej: Naruto)">
+        <div class="seg">
+          <button id="imp-marcar-vis">Marcar visibles</button>
+          <button id="imp-desmarcar">Quitar marcas</button>
+        </div>
+        <div id="imp-notas-lista"></div>
+      </div>
+
+      <div class="fila">
+        <label>Tipo (si no se detecta)
+          <select id="imp-tipo">
+            <option value="anime">Anime</option>
+            <option value="manga">Manga</option>
+            <option value="novela">Novela</option>
+          </select>
+        </label>
+        <label>Estado por defecto
+          <select id="imp-estado">
+            <option>Terminado</option>
+            <option>Viendo / leyendo</option>
+            <option>Pendiente</option>
+            <option>Abandonado</option>
+          </select>
+        </label>
+      </div>
+      <button id="imp-analizar" class="primario">Revisar lista</button>
+    </div>
+
+    <div id="imp-vista" hidden>
+      <p id="imp-resumen" class="ayuda"></p>
+      <div id="imp-filas" class="imp-caja"></div>
+      <label class="chk"><span>Buscar portada y datos en AniList</span><input id="imp-buscar" type="checkbox" checked></label>
+      <button id="imp-importar" class="primario"></button>
+    </div>
+
+    <div id="imp-prog" hidden>
+      <p id="imp-prog-txt" class="ayuda"></p>
+      <progress id="imp-barra" max="100" value="0"></progress>
+      <button id="imp-cancelar" class="peligro">Cancelar</button>
+    </div>
+
+    <div id="imp-fin" hidden>
+      <div id="imp-fin-txt"></div>
+      <button id="imp-ver" class="primario">Ver mi lista</button>
+    </div>
   </div>
 </section>
 
